@@ -429,13 +429,14 @@ experiment = client.<span style="color:#50FA7B">launch_live_experiment</span>(
     answers.<span style="color:#50FA7B">extend</span>(experiment.<span style="color:#50FA7B">poll</span>())
 
     <span style="color:#6272A4"># 3. Step once per 8 new ratings, sampling 32 pairs from the latest 128.</span>
-    target_steps = <span style="color:#50FA7B">min</span>(STEPS, <span style="color:#50FA7B">len</span>(answers) * REUSE // BATCH) <span style="color:#FF79C6">if</span> <span style="color:#50FA7B">len</span>(answers) &gt;= BATCH else <span style="color:#BD93F9">0</span>
-    <span style="color:#FF79C6">while</span> step &lt; target_steps:
-        batch = random.<span style="color:#50FA7B">sample</span>(answers[-BATCH * REUSE:], BATCH)
-        <span style="color:#50FA7B">dpo_loss</span>(batch).<span style="color:#50FA7B">backward</span>()
-        opt.<span style="color:#50FA7B">step</span>()
-        opt.<span style="color:#50FA7B">zero_grad</span>()
-        step += <span style="color:#BD93F9">1</span>
+    <span style="color:#FF79C6">if</span> <span style="color:#50FA7B">len</span>(answers) &gt;= BATCH:
+        target_steps = <span style="color:#50FA7B">min</span>(STEPS, <span style="color:#50FA7B">len</span>(answers) * REUSE // BATCH)
+        <span style="color:#FF79C6">while</span> step &lt; target_steps:
+            batch = random.<span style="color:#50FA7B">sample</span>(answers[-BATCH * REUSE:], BATCH)
+            <span style="color:#50FA7B">dpo_loss</span>(batch).<span style="color:#50FA7B">backward</span>()
+            opt.<span style="color:#50FA7B">step</span>()
+            opt.<span style="color:#50FA7B">zero_grad</span>()
+            step += <span style="color:#BD93F9">1</span>
 
 experiment.<span style="color:#50FA7B">abort</span>()  <span style="color:#6272A4"># refunds any sessions no rater has started</span></code></pre></div></div>
 <p>Four details keep the loop tight and stable:</p>
