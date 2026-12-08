@@ -421,23 +421,14 @@ experiment = client.<span style="color:#50FA7B">launch_live_experiment</span>(
 <div class="language-python codeBlockContainer_L1RN theme-code-block" style="--prism-color: #F8F8F2; --prism-background-color: #282A36;"><div class="codeBlockContent_HPW3"><pre tabindex="0" class="prism-code language-python codeBlock_uUH_ thin-scrollbar" style="color: rgb(248, 248, 242); background-color: rgb(40, 42, 54);"><code class="codeBlockLines_pHt9" style="display:block;padding:var(--ifm-pre-padding)">answers = []
 
 <span style="color:#FF79C6">while</span> step &lt; STEPS <span style="color:#FF79C6">and</span> time.<span style="color:#50FA7B">time</span>() &lt; deadline:
-    <span style="color:#6272A4"># 1. Generate 4 images from the current model and save their latents.</span>
-    names = <span style="color:#50FA7B">generate_batch</span>()
+    <span style="color:#6272A4"># 1. Generate 4 images from the current model and push all 6 pairs to Mabyduck.</span>
+    <span style="color:#FF79C6">for</span> a, b <span style="color:#FF79C6">in</span> <span style="color:#50FA7B">generate_pairs</span>():
+        experiment.<span style="color:#50FA7B">push</span>(mabyduck.<span style="color:#50FA7B">Slate</span>(a, b))
 
-    <span style="color:#6272A4"># 2. Push all 6 pairs (in random left/right order) to the live queue.</span>
-    <span style="color:#FF79C6">for</span> a, b <span style="color:#FF79C6">in</span> itertools.<span style="color:#50FA7B">combinations</span>(names, <span style="color:#BD93F9">2</span>):
-        experiment.<span style="color:#50FA7B">push</span>(
-            mabyduck.<span style="color:#50FA7B">Slate</span>(*random.<span style="color:#50FA7B">sample</span>([f<span style="color:#F1FA8C">&#x27;run/{a}.png&#x27;</span>, f<span style="color:#F1FA8C">&#x27;run/{b}.png&#x27;</span>], <span style="color:#BD93F9">2</span>))
-        )
+    <span style="color:#6272A4"># 2. Poll completed ratings as they arrive.</span>
+    answers.<span style="color:#50FA7B">extend</span>(experiment.<span style="color:#50FA7B">poll</span>())
 
-    <span style="color:#6272A4"># 3. Poll completed ratings (1 if a won, 0 if b won, 0.5 for a tie).</span>
-    <span style="color:#FF79C6">for</span> answer <span style="color:#FF79C6">in</span> experiment.<span style="color:#50FA7B">poll</span>():
-        (a, score_a), (b, score_b) = [
-            (r[<span style="color:#F1FA8C">&#x27;condition&#x27;</span>], r[<span style="color:#F1FA8C">&#x27;score&#x27;</span>]) <span style="color:#FF79C6">for</span> r <span style="color:#FF79C6">in</span> answer[<span style="color:#F1FA8C">&#x27;ratings&#x27;</span>]
-        ]
-        answers.<span style="color:#50FA7B">append</span>((a, b, (score_a &gt; score_b) + (score_a == score_b) / <span style="color:#BD93F9">2</span>))
-
-    <span style="color:#6272A4"># 4. Step once per 8 new ratings, sampling 32 pairs from the latest 128.</span>
+    <span style="color:#6272A4"># 3. Step once per 8 new ratings, sampling 32 pairs from the latest 128.</span>
     target_steps = <span style="color:#50FA7B">min</span>(STEPS, <span style="color:#50FA7B">len</span>(answers) * REUSE // BATCH) <span style="color:#FF79C6">if</span> <span style="color:#50FA7B">len</span>(answers) &gt;= BATCH else <span style="color:#BD93F9">0</span>
     <span style="color:#FF79C6">while</span> step &lt; target_steps:
         batch = random.<span style="color:#50FA7B">sample</span>(answers[-BATCH * REUSE:], BATCH)
