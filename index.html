@@ -421,7 +421,7 @@ experiment = client.<span style="color:#50FA7B">launch_live_experiment</span>(
 <div class="language-python codeBlockContainer_L1RN theme-code-block" style="--prism-color: #F8F8F2; --prism-background-color: #282A36;"><div class="codeBlockContent_HPW3"><pre tabindex="0" class="prism-code language-python codeBlock_uUH_ thin-scrollbar" style="color: rgb(248, 248, 242); background-color: rgb(40, 42, 54);"><code class="codeBlockLines_pHt9" style="display:block;padding:var(--ifm-pre-padding)">answers = []
 
 <span style="color:#FF79C6">while</span> step &lt; STEPS <span style="color:#FF79C6">and</span> time.<span style="color:#50FA7B">time</span>() &lt; deadline:
-    <span style="color:#6272A4"># 1. Generate 4 images from the current model and push all 6 pairs to Mabyduck.</span>
+    <span style="color:#6272A4"># 1. Generate 4 images and push all 6 pairs to Mabyduck.</span>
     <span style="color:#FF79C6">for</span> a, b <span style="color:#FF79C6">in</span> <span style="color:#50FA7B">generate_pairs</span>():
         experiment.<span style="color:#50FA7B">push</span>(mabyduck.<span style="color:#50FA7B">Slate</span>(a, b))
 
